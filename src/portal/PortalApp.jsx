@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
+import { useRecordReferral } from '../lib/referral'
 import { isConfigured, supabase } from '../lib/supabase'
 import AdminDashboard from './AdminDashboard'
 import BusinessDashboard from './BusinessDashboard'
@@ -42,6 +43,7 @@ export default function PortalApp() {
   }, [])
 
   const userId = session?.user?.id
+  useRecordReferral(session?.user)
 
   // Exposed as a callback as well as an effect: applying to become an AI
   // Manager changes your own role, and the dashboard you get is chosen from

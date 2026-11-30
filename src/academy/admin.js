@@ -25,6 +25,15 @@ export async function loadPaymentRequests() {
   return { requested: Object.fromEntries((data ?? []).map((r) => [r.user_id, r.requested_at])), error }
 }
 
+// Where each member came from, keyed by user id, for the referral funnel.
+// Admin-only under the select policy in supabase/referrals.sql, so anyone else
+// gets nothing back. Quiet when the table is missing: the funnel simply does
+// not appear until referrals.sql has been run.
+export async function loadReferralSources() {
+  const { data, error } = await supabase.from('referral_sources').select('user_id, source')
+  return { sources: Object.fromEntries((data ?? []).map((r) => [r.user_id, r.source])), error }
+}
+
 export async function setCertificatePaid(userId, paid) {
   const { error } = await supabase.rpc('academy_set_certificate_paid', {
     p_user_id: userId,

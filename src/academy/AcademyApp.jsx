@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { useRecordReferral } from '../lib/referral'
 import { isConfigured, supabase } from '../lib/supabase'
 import SignIn from '../portal/SignIn'
 import { Alert } from '../portal/ui'
@@ -50,6 +51,7 @@ export default function AcademyApp() {
   }, [])
 
   const userId = session?.user?.id
+  useRecordReferral(session?.user)
 
   useEffect(() => {
     if (!userId) {

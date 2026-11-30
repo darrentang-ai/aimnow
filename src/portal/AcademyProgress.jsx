@@ -1,5 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
-import { loadCertificatePayments, loadPaymentRequests, setCertificatePaid } from '../academy/admin'
+import {
+  loadCertificatePayments,
+  loadPaymentRequests,
+  loadReferralSources,
+  setCertificatePaid,
+} from '../academy/admin'
 import { modules, totalLessons } from '../academy/content'
 import { formatDate } from './data'
 import { Alert, Empty } from './ui'
@@ -54,6 +59,9 @@ export default function AcademyProgress({ learners, error }) {
   const [query, setQuery] = useState('')
   const [paid, setPaid] = useState(new Set())
   const [requested, setRequested] = useState({})
+  // user id -> where they came from. Empty until supabase/referrals.sql has
+  // been run, in which case the funnel below simply does not appear.
+  const [sources, setSources] = useState({})
   const [busyId, setBusyId] = useState(null)
   const [payError, setPayError] = useState('')
 
@@ -67,7 +75,33 @@ export default function AcademyProgress({ learners, error }) {
     loadPaymentRequests().then((r) => {
       if (!r.error) setRequested(r.requested)
     })
+    loadReferralSources().then((r) => {
+      if (!r.error) setSources(r.sources)
+    })
   }, [])
+
+  // One row per source: of the people who arrived through it, how many got to
+  // each step. "Started" and later come from the learner rows, which only hold
+  // people who have done something, so everyone else in the source is someone
+  // who signed in and stopped. Counts only; no one is named here.
+  const funnels = useMemo(() => {
+    const bySource = {}
+    for (const source of Object.values(sources)) {
+      bySource[source] ??= { source, signedIn: 0, started: 0, finished: 0, passed: 0, paid: 0 }
+      bySource[source].signedIn += 1
+    }
+    for (const l of learners ?? []) {
+      const row = bySource[sources[l.user_id]]
+      if (!row) continue
+      row.started += 1
+      if (l.lessons_done >= totalLessons) row.finished += 1
+      if (l.final_passed) {
+        row.passed += 1
+        if (paid.has(l.user_id)) row.paid += 1
+      }
+    }
+    return Object.values(bySource).sort((a, b) => b.signedIn - a.signedIn)
+  }, [sources, learners, paid])
 
   const togglePaid = async (userId) => {
     const next = !paid.has(userId)
@@ -126,6 +160,47 @@ export default function AcademyProgress({ learners, error }) {
         <Stat value={awaitingPayment} label="Awaiting payment" hint={`Passed, but not paid for. ${requestedCount} asked for the link.`} />
       </div>
 
+      {funnels.length > 0 && (
+        <section className="mb-8">
+          <h2 className="mb-1 text-xs font-semibold uppercase tracking-[0.2em] text-cyan-glow">Where learners came from</h2>
+          <p className="mb-3 text-xs leading-relaxed text-slate-500">
+            Counted from the <code className="text-slate-400">?ref=</code> tag on the link someone arrived by, so{' '}
+            <code className="text-slate-400">dict-hub</code> is people who came from the DICT Digital Workforce Hub. A
+            member is counted under the first source they were seen with. Counts only.
+          </p>
+          <div className="-mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0">
+            <table className="w-full min-w-[36rem] border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-white/15 text-xs uppercase tracking-wider text-slate-400">
+                  <th className="py-2.5 pr-4 font-semibold">Source</th>
+                  <th className="py-2.5 pr-4 font-semibold">Signed in</th>
+                  <th className="py-2.5 pr-4 font-semibold">Started</th>
+                  <th className="py-2.5 pr-4 font-semibold">Finished the reading</th>
+                  <th className="py-2.5 pr-4 font-semibold">Passed</th>
+                  <th className="py-2.5 font-semibold">Certificate paid</th>
+                </tr>
+              </thead>
+              <tbody>
+                {funnels.map((f) => (
+                  <tr key={f.source} className="border-b border-white/5">
+                    <td className="py-3 pr-4 font-semibold text-white">{f.source}</td>
+                    {[f.signedIn, f.started, f.finished, f.passed, f.paid].map((n, i) => (
+                      <td key={i} className={`py-3 tabular-nums text-slate-300 ${i < 4 ? 'pr-4' : ''}`}>
+                        {n}
+                        {i > 0 && f.signedIn > 0 && (
+                          <span className="ml-1.5 text-xs text-slate-500">{Math.round((n / f.signedIn) * 100)}%</span>
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-2 text-xs text-slate-500">Percentages are of everyone who signed in from that source.</p>
+        </section>
+      )}
+
       {learners.length === 0 ? (
         <Empty>
           Nobody has started the course yet. It is at <code className="text-xs text-slate-300">/academy</code>, open to
@@ -176,6 +251,9 @@ export default function AcademyProgress({ learners, error }) {
                           {l.full_name ? l.email : null}
                           {l.company ? `${l.full_name ? ' · ' : ''}${l.company}` : ''}
                         </p>
+                        {sources[l.user_id] && (
+                          <p className="mt-0.5 text-[11px] font-semibold text-cyan-glow">via {sources[l.user_id]}</p>
+                        )}
                       </td>
                       <td className="py-3 pr-4">
                         <Bar done={l.lessons_done} total={totalLessons} />

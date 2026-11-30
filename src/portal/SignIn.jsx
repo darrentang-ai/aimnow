@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { canInstall, promptInstall } from '../lib/pwaInstall'
+import { pendingReferral } from '../lib/referral'
 import CountrySelect from './CountrySelect'
 import { Alert, Field } from './ui'
 
@@ -203,7 +204,16 @@ export default function SignIn() {
         // the browser controls, so it states an intent rather than granting
         // anything. Both manager options collapse to the one value the check
         // constraint allows — see isManagerIntent above.
-        data: { full_name: fullName, company, country, signup_as: isManagerIntent ? 'manager' : 'business' },
+        // `ref` is where they came from (see lib/referral.js). Carried here as
+        // well as in the browser because the link in the email may be opened
+        // on another device, and the metadata is what survives that.
+        data: {
+          full_name: fullName,
+          company,
+          country,
+          signup_as: isManagerIntent ? 'manager' : 'business',
+          ref: pendingReferral() || undefined,
+        },
       },
     })
     setSending(false)
