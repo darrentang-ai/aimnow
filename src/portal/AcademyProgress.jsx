@@ -62,6 +62,7 @@ export default function AcademyProgress({ learners, error }) {
   // user id -> where they came from. Empty until supabase/referrals.sql has
   // been run, in which case the funnel below simply does not appear.
   const [sources, setSources] = useState({})
+  const [sourcesError, setSourcesError] = useState('')
   const [busyId, setBusyId] = useState(null)
   const [payError, setPayError] = useState('')
 
@@ -76,7 +77,8 @@ export default function AcademyProgress({ learners, error }) {
       if (!r.error) setRequested(r.requested)
     })
     loadReferralSources().then((r) => {
-      if (!r.error) setSources(r.sources)
+      if (r.error) setSourcesError(r.error.message)
+      else setSources(r.sources)
     })
   }, [])
 
@@ -160,13 +162,15 @@ export default function AcademyProgress({ learners, error }) {
         <Stat value={awaitingPayment} label="Awaiting payment" hint={`Passed, but not paid for. ${requestedCount} asked for the link.`} />
       </div>
 
-      {funnels.length > 0 && (
-        <section className="mb-8">
-          <div className="mb-1 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-glow">Where learners came from</h2>
-            {/* Opens the printable partner report in its own tab. A plain
-                link, not a route change, because it lives outside the portal
-                shell so that nothing of the shell prints with it. */}
+      {/* Always shown, so a panel that is empty says why rather than looking
+          like a change that never arrived. */}
+      <section className="mb-8">
+        <div className="mb-1 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-glow">Where learners came from</h2>
+          {/* Opens the printable partner report in its own tab. A plain link,
+              not a route change, because it lives outside the portal shell so
+              that nothing of the shell prints with it. */}
+          {funnels.length > 0 && (
             <a
               href="/dict-report"
               target="_blank"
@@ -175,7 +179,24 @@ export default function AcademyProgress({ learners, error }) {
             >
               Partner report
             </a>
-          </div>
+          )}
+        </div>
+        {sourcesError ? (
+          <Alert>
+            {sourcesError} — if this mentions a missing table, run supabase/referrals.sql in the Supabase SQL editor.
+          </Alert>
+        ) : funnels.length === 0 ? (
+          <p className="text-xs leading-relaxed text-slate-500">
+            Nobody has been recorded from a referral link yet. Someone appears here after they sign in having arrived
+            by a link ending <code className="text-slate-400">?ref=dict-hub</code>, for example{' '}
+            <code className="text-slate-400">aimnow.io/academy?ref=dict-hub</code>. Open that link in a browser
+            where you are signed out, or with a new account, to try it.
+          </p>
+        ) : null}
+      </section>
+
+      {funnels.length > 0 && (
+        <section className="-mt-4 mb-8">
           <p className="mb-3 text-xs leading-relaxed text-slate-500">
             Counted from the <code className="text-slate-400">?ref=</code> tag on the link someone arrived by, so{' '}
             <code className="text-slate-400">dict-hub</code> is people who came from the DICT Digital Workforce Hub. A
