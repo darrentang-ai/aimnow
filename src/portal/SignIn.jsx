@@ -101,7 +101,16 @@ function forgetEmail() {
 
 // Passwordless on purpose: no password storage, no reset flow, no "forgot"
 // screen to build or support.
-export default function SignIn() {
+//
+// `returnTo` is where the emailed link brings the person back to. The portal
+// leaves it alone, and the Academy passes the page it is on, so someone who
+// started at /academy (every learner sent from the DICT Hub) lands back in the
+// course rather than on the portal dashboard.
+//
+// The address has to be on the Redirect URLs list in Supabase (Authentication,
+// URL Configuration). A path that is not on it is silently replaced by the
+// Site URL, which sends people to the home page with no error anywhere.
+export default function SignIn({ returnTo = '/portal' }) {
   const remembered = readLastEmail()
   const [email, setEmail] = useState(remembered)
   const [fullName, setFullName] = useState('')
@@ -192,7 +201,7 @@ export default function SignIn() {
     const { error } = await supabase.auth.signInWithOtp({
       email,
       options: {
-        emailRedirectTo: `${window.location.origin}/portal`,
+        emailRedirectTo: `${window.location.origin}${returnTo}`,
         // Sign-in must not quietly create an account. Left to its default,
         // a typo'd address would make a second profile with no name and no
         // company — which is where a good number of the blank rows in People

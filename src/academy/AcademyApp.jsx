@@ -179,7 +179,8 @@ export default function AcademyApp() {
             The Academy is open to AIM Now members. Sign in to start the course — your progress and assessment results
             are saved to your account.
           </p>
-          <SignIn />
+          {/* Back to the page they started on, not the portal dashboard. */}
+          <SignIn returnTo={location.pathname.startsWith('/academy') ? location.pathname : '/academy'} />
         </div>
       </AcademyShell>
     )
