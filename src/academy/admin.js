@@ -30,8 +30,14 @@ export async function loadPaymentRequests() {
 // gets nothing back. Quiet when the table is missing: the funnel simply does
 // not appear until referrals.sql has been run.
 export async function loadReferralSources() {
-  const { data, error } = await supabase.from('referral_sources').select('user_id, source')
-  return { sources: Object.fromEntries((data ?? []).map((r) => [r.user_id, r.source])), error }
+  const { data, error } = await supabase.from('referral_sources').select('user_id, source, recorded_at')
+  return {
+    sources: Object.fromEntries((data ?? []).map((r) => [r.user_id, r.source])),
+    // When each person was first seen arriving from that source, for reports
+    // that cover a period.
+    arrivedAt: Object.fromEntries((data ?? []).map((r) => [r.user_id, r.recorded_at])),
+    error,
+  }
 }
 
 export async function setCertificatePaid(userId, paid) {

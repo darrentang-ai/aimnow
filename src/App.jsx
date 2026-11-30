@@ -12,6 +12,9 @@ const AcademyApp = lazy(() => import('./academy/AcademyApp'))
 // Its own route rather than under /academy: that whole tree is members-only,
 // and this page has to open for a business with no account.
 const VerifyCertificate = lazy(() => import('./academy/VerifyCertificate'))
+// A printable partner report, admin-only. Outside /portal so none of the portal
+// shell prints around it.
+const DictReport = lazy(() => import('./academy/DictReport'))
 
 export default function App() {
   return (
@@ -41,6 +44,14 @@ export default function App() {
         element={
           <Suspense fallback={<div className="min-h-screen bg-ink-900" />}>
             <VerifyCertificate />
+          </Suspense>
+        }
+      />
+      <Route
+        path="/dict-report"
+        element={
+          <Suspense fallback={<div className="min-h-screen bg-white" />}>
+            <DictReport />
           </Suspense>
         }
       />

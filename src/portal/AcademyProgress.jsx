@@ -162,7 +162,20 @@ export default function AcademyProgress({ learners, error }) {
 
       {funnels.length > 0 && (
         <section className="mb-8">
-          <h2 className="mb-1 text-xs font-semibold uppercase tracking-[0.2em] text-cyan-glow">Where learners came from</h2>
+          <div className="mb-1 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-glow">Where learners came from</h2>
+            {/* Opens the printable partner report in its own tab. A plain
+                link, not a route change, because it lives outside the portal
+                shell so that nothing of the shell prints with it. */}
+            <a
+              href="/dict-report"
+              target="_blank"
+              rel="noopener"
+              className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-300 transition-colors hover:border-cyan-glow/40 hover:text-cyan-glow"
+            >
+              Partner report
+            </a>
+          </div>
           <p className="mb-3 text-xs leading-relaxed text-slate-500">
             Counted from the <code className="text-slate-400">?ref=</code> tag on the link someone arrived by, so{' '}
             <code className="text-slate-400">dict-hub</code> is people who came from the DICT Digital Workforce Hub. A
