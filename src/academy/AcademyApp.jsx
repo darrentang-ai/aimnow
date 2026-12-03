@@ -84,6 +84,7 @@ export default function AcademyApp() {
         exercises: progress.exercises,
         certificatePaid: progress.certificatePaid,
         paymentRequestedAt: progress.paymentRequestedAt,
+        paymentReportedAt: progress.paymentReportedAt,
       })
     })()
     return () => {

@@ -30,7 +30,9 @@ export async function loadProgress(userId) {
       .maybeSingle(),
     supabase
       .from('academy_payment_requests')
-      .select('requested_at')
+      // '*' on purpose: reported_paid_at is newer than the table, and naming it
+      // would break the whole Academy until academy.sql has been re-run.
+      .select('*')
       .eq('user_id', userId)
       .eq('course_id', COURSE_ID)
       .maybeSingle(),
@@ -49,6 +51,8 @@ export async function loadProgress(userId) {
     // When they asked for the payment link, or null. The certificate screen
     // shows it and disables the button.
     paymentRequestedAt: request.data?.requested_at ?? null,
+    // When they said they had paid online, or null.
+    paymentReportedAt: request.data?.reported_paid_at ?? null,
     // A Set because every lesson row in the sidebar asks the same question.
     completed: new Set((lessons.data ?? []).map((r) => r.lesson_id)),
     attempts: attempts.data ?? [],
@@ -63,6 +67,12 @@ export async function loadProgress(userId) {
 export async function requestPaymentLink() {
   const { data, error } = await supabase.rpc('academy_request_payment', { p_course_id: COURSE_ID })
   return { requestedAt: data ?? null, error }
+}
+
+// Tells AIM Now the learner has paid online. Unlocks nothing by itself.
+export async function reportPaid() {
+  const { data, error } = await supabase.rpc('academy_report_paid', { p_course_id: COURSE_ID })
+  return { reportedAt: data ?? null, error }
 }
 
 // upsert rather than insert: finishing a lesson twice is a normal thing for a

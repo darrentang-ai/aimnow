@@ -59,6 +59,7 @@ export default function AcademyProgress({ learners, error }) {
   const [query, setQuery] = useState('')
   const [paid, setPaid] = useState(new Set())
   const [requested, setRequested] = useState({})
+  const [reported, setReported] = useState({})
   // user id -> where they came from. Empty until supabase/referrals.sql has
   // been run, in which case the funnel below simply does not appear.
   const [sources, setSources] = useState({})
@@ -74,7 +75,9 @@ export default function AcademyProgress({ learners, error }) {
     // Quiet on failure: the marker is a convenience, and the message in the
     // person's thread says the same thing.
     loadPaymentRequests().then((r) => {
-      if (!r.error) setRequested(r.requested)
+      if (r.error) return
+      setRequested(r.requested)
+      setReported(r.reported)
     })
     loadReferralSources().then((r) => {
       if (r.error) setSourcesError(r.error.message)
@@ -159,7 +162,7 @@ export default function AcademyProgress({ learners, error }) {
         <Stat value={learners.length} label="Learners started" hint="Anyone who has completed a lesson or sat a quiz." />
         <Stat value={finished} label="Finished the reading" hint={`All ${totalLessons} lessons marked complete.`} />
         <Stat value={certified} label="Certified" hint="Passed the final assessment." />
-        <Stat value={awaitingPayment} label="Awaiting payment" hint={`Passed, but not paid for. ${requestedCount} asked for the link.`} />
+        <Stat value={awaitingPayment} label="Awaiting payment" hint={`Passed, but not paid for. ${requestedCount} asked or reported paying.`} />
       </div>
 
       {/* Always shown, so a panel that is empty says why rather than looking
@@ -328,7 +331,9 @@ export default function AcademyProgress({ learners, error }) {
                             admin has to act on. Gone once marked paid. */}
                         {l.final_passed && !paid.has(l.user_id) && requested[l.user_id] && (
                           <p className="mt-1.5 text-[11px] font-semibold text-amber-300">
-                            Requested {formatDate(requested[l.user_id])}
+                            {reported[l.user_id]
+                              ? `Says paid ${formatDate(reported[l.user_id])}`
+                              : `Requested ${formatDate(requested[l.user_id])}`}
                           </p>
                         )}
                       </td>

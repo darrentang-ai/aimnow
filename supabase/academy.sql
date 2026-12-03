@@ -320,6 +320,68 @@ begin
 end
 $fn$;
 
+-- A learner saying they have paid through the online payment link. It proves
+-- nothing and unlocks nothing: it tells an admin to check the money arrived and
+-- then mark them paid. Kept on the request row, so someone who first asked for
+-- the link and then paid is one record. Sends its message once.
+alter table academy_payment_requests add column if not exists reported_paid_at timestamptz;
+
+create or replace function academy_report_paid(p_course_id text)
+returns timestamptz
+language plpgsql
+security definer
+set search_path = public
+as $fn$
+declare
+  v_user  uuid := auth.uid();
+  v_when  timestamptz;
+  v_name  text;
+  v_email text;
+  v_title text := case p_course_id when 'genai-fundamentals' then 'Generative AI Fundamentals' else p_course_id end;
+begin
+  if v_user is null then
+    raise exception 'Sign in first';
+  end if;
+
+  if not exists (
+    select 1 from academy_quiz_attempts a
+     where a.user_id = v_user and a.course_id = p_course_id
+       and a.assessment_id = 'final' and a.passed
+  ) then
+    raise exception 'Pass the final assessment first';
+  end if;
+
+  insert into academy_payment_requests (user_id, course_id)
+  values (v_user, p_course_id)
+  on conflict (user_id, course_id) do nothing;
+
+  update academy_payment_requests
+     set reported_paid_at = now()
+   where user_id = v_user and course_id = p_course_id and reported_paid_at is null
+  returning reported_paid_at into v_when;
+
+  if v_when is null then
+    select reported_paid_at into v_when from academy_payment_requests
+     where user_id = v_user and course_id = p_course_id;
+    return v_when;
+  end if;
+
+  select coalesce(p.full_name, 'No name on file'), u.email::text
+    into v_name, v_email
+    from profiles p join auth.users u on u.id = p.id
+   where p.id = v_user;
+
+  insert into messages (person_id, sender_id, body)
+  values (
+    v_user, v_user,
+    'Payment reported. ' || v_name || ' (' || v_email || ') says they have paid the certificate fee for ' ||
+    v_title || '. Check that it has arrived, then mark them paid.'
+  );
+
+  return v_when;
+end
+$fn$;
+
 -- Record, or take back, that a learner has paid. Admin-only, and raises rather
 -- than returning quietly: unlike the overview, a silent no-op here would look
 -- like a payment had been recorded.
@@ -433,5 +495,6 @@ grant execute on function academy_admin_overview(text) to authenticated;
 grant select on academy_certificate_payments to authenticated;
 grant select on academy_payment_requests to authenticated;
 grant execute on function academy_request_payment(text) to authenticated;
+grant execute on function academy_report_paid(text) to authenticated;
 grant execute on function academy_set_certificate_paid(uuid, text, boolean) to authenticated;
 grant execute on function academy_verify_certificate(text, uuid) to anon, authenticated;

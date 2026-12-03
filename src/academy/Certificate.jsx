@@ -4,7 +4,8 @@ import Logo from '../components/Logo'
 import CertificatePreview from './CertificatePreview'
 import { FINAL_ID, course, totalLessons } from './content'
 import { CERTIFICATE_PRICE } from './ids'
-import { bestAttempt, courseState, requestPaymentLink } from './progress'
+import { CERTIFICATE_PAYMENT_URL } from './payment'
+import { bestAttempt, courseState, reportPaid, requestPaymentLink } from './progress'
 
 const fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 
@@ -23,6 +24,18 @@ export default function Certificate({ state, name, email }) {
     setRequesting(false)
     if (error) setRequestError(error.message)
     else setRequestedAt(when)
+  }
+
+  const [reportedAt, setReportedAt] = useState(state.paymentReportedAt ?? null)
+  const [reporting, setReporting] = useState(false)
+
+  const report = async () => {
+    setReporting(true)
+    setRequestError('')
+    const { reportedAt: when, error } = await reportPaid()
+    setReporting(false)
+    if (error) setRequestError(error.message)
+    else setReportedAt(when)
   }
 
   if (!cs.certified) {
@@ -52,6 +65,47 @@ export default function Certificate({ state, name, email }) {
             You have passed the final assessment. The course and assessment are free; the verified certificate is{' '}
             <span className="font-semibold text-white">{CERTIFICATE_PRICE}</span>. Issued within 24 hours of payment.
           </p>
+          {/* With a payment link set, they pay online and then say so. The
+              payment itself happens on Revolut's page, never here, and nothing
+              unlocks until an admin has seen the money. */}
+          {CERTIFICATE_PAYMENT_URL ? (
+            <>
+              <ol className="mt-4 list-decimal space-y-1 pl-5 text-sm leading-relaxed text-slate-300">
+                <li>
+                  Pay {CERTIFICATE_PRICE} by card. Give <span className="font-semibold text-white">{email}</span> on the
+                  payment page so we can match it to you.
+                </li>
+                <li>Come back here and press “I’ve paid”.</li>
+              </ol>
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <a href={CERTIFICATE_PAYMENT_URL} target="_blank" rel="noopener noreferrer" className="btn-primary">
+                  Pay {CERTIFICATE_PRICE} online
+                </a>
+                <button
+                  onClick={report}
+                  disabled={reporting || Boolean(reportedAt)}
+                  className="btn-ghost disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {reportedAt
+                    ? `Reported on ${fmt.format(new Date(reportedAt))}`
+                    : reporting
+                      ? 'Sending…'
+                      : 'I’ve paid'}
+                </button>
+                <Link to="/academy" className="btn-ghost">
+                  Back to the course
+                </Link>
+              </div>
+              {reportedAt && (
+                <p className="mt-3 text-xs leading-relaxed text-slate-400">
+                  Thank you. We will check the payment, and your certificate appears here once it is recorded. No need
+                  to pay again.
+                </p>
+              )}
+              {requestError && <p className="mt-3 text-sm text-red-300">{requestError}</p>}
+            </>
+          ) : (
+            <>
           {/* A fixed request, not a message box: the function builds the text
               from the account, so there is nothing to type, and it can only be
               sent once. See academy_request_payment in supabase/academy.sql. */}
@@ -78,6 +132,8 @@ export default function Certificate({ state, name, email }) {
             </p>
           )}
           {requestError && <p className="mt-3 text-sm text-red-300">{requestError}</p>}
+            </>
+          )}
         </div>
         <CertificatePreview />
       </div>

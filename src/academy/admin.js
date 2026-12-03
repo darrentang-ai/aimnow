@@ -20,9 +20,17 @@ export async function loadCertificatePayments() {
 export async function loadPaymentRequests() {
   const { data, error } = await supabase
     .from('academy_payment_requests')
-    .select('user_id, requested_at')
+    // '*' so this keeps working before academy.sql adds reported_paid_at.
+    .select('*')
     .eq('course_id', COURSE_ID)
-  return { requested: Object.fromEntries((data ?? []).map((r) => [r.user_id, r.requested_at])), error }
+  return {
+    requested: Object.fromEntries((data ?? []).map((r) => [r.user_id, r.requested_at])),
+    // Only those who said they paid online.
+    reported: Object.fromEntries(
+      (data ?? []).filter((r) => r.reported_paid_at).map((r) => [r.user_id, r.reported_paid_at])
+    ),
+    error,
+  }
 }
 
 // Where each member came from, keyed by user id, for the referral funnel.
