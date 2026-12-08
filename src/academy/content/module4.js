@@ -276,8 +276,6 @@ export default {
           'Asking the model whether it is sure',
           'Using a longer prompt',
         ],
-        answer: 1,
-        why: 'Grounding the answer in supplied source, with checkable references, is the strongest lever. Self-reported confidence is just more generated text.',
       },
       {
         id: 'm4q2',
@@ -288,8 +286,6 @@ export default {
           'Use the largest model available',
           'Run it three times and take the majority answer',
         ],
-        answer: 1,
-        why: 'Sampling makes exact reproducibility something a model cannot guarantee; low temperature reduces variation without removing it.',
       },
       {
         id: 'm4q3',
@@ -300,8 +296,6 @@ export default {
           'Omission — a material point the summary left out',
           'British versus American spelling',
         ],
-        answer: 2,
-        why: 'Errors are visible on the page; omissions are not, and the risk nobody mentioned is often the one that matters.',
       },
       {
         id: 'm4q4',
@@ -312,8 +306,6 @@ export default {
           'That it is paired with written acceptance criteria, a recorded model and prompt version, and the review design around it',
           'That it was measured on the examples used to write the prompt',
         ],
-        answer: 2,
-        why: 'A number is only interpretable alongside what was graded, against which version, and what human checking sits beside it.',
       },
     ],
   },

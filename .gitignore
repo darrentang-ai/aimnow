@@ -10,3 +10,6 @@ dist-ssr
 !.vscode/extensions.json
 dev-dist
 .ipynb_checkpoints/
+
+# The quiz answer key. This repo is public.
+supabase/quiz-answers.sql

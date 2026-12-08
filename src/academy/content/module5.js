@@ -262,15 +262,11 @@ export default {
           'The content and retrieval layer — stale documents, or the wrong passages being retrieved',
           'The system prompt’s tone instructions',
         ],
-        answer: 2,
-        why: 'RAG systems fail in retrieval and content hygiene far more often than in generation.',
       },
       {
         id: 'm5q2',
         prompt: '"The model does not know our internal policies." What is the right approach?',
         options: ['Fine-tuning on the policy documents', 'Retrieval over the policy documents', 'A larger context window alone', 'Raising the temperature'],
-        answer: 1,
-        why: 'Fine-tuning shapes behaviour, not knowledge. Facts that must be current, cited and access-controlled belong in retrieval.',
       },
       {
         id: 'm5q3',
@@ -281,8 +277,6 @@ export default {
           'Human approval before consequential actions, with narrow tool permissions and logging',
           'Lower temperature',
         ],
-        answer: 2,
-        why: 'Once a model can act, the controls that matter are the ones around the action: approval, least privilege and an audit trail.',
       },
       {
         id: 'm5q4',
@@ -293,8 +287,6 @@ export default {
           'Licensing negotiations',
           'Prompts must be rewritten for each user',
         ],
-        answer: 1,
-        why: 'The model is the small part. The engineering and process around it is what production means, and better models do not remove it.',
       },
     ],
   },

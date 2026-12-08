@@ -118,24 +118,16 @@ export async function recordExercise(userId, { exerciseId, score, total, respons
   return { exercise: data, error }
 }
 
-// `passed` is deliberately not sent: academy_set_passed() computes it in the
-// database from score, total and pass_mark. Sending it would invite a client
-// that disagreed.
-export async function recordAttempt(userId, { assessmentId, score, total, passMark, answers }) {
-  const { data, error } = await supabase
-    .from('academy_quiz_attempts')
-    .insert({
-      user_id: userId,
-      course_id: COURSE_ID,
-      assessment_id: assessmentId,
-      score,
-      total,
-      pass_mark: passMark,
-      answers,
-    })
-    .select('id, assessment_id, score, total, pass_mark, passed, answers, created_at')
-    .single()
-  return { attempt: data, error }
+// Sends only the choices. academy_submit_quiz() in supabase/quiz.sql marks
+// them, records the attempt and says what to show; the answer key is never in
+// the browser.
+export async function submitQuiz({ assessmentId, answers }) {
+  const { data, error } = await supabase.rpc('academy_submit_quiz', {
+    p_course_id: COURSE_ID,
+    p_assessment_id: assessmentId,
+    p_answers: answers,
+  })
+  return { attempt: data?.attempt ?? null, feedback: data?.feedback ?? null, error }
 }
 
 // -----------------------------------------------------------------------------
@@ -202,9 +194,4 @@ export function courseState({ completed, attempts }) {
 // assessment, not a shortcut past the material.
 export function finalUnlocked(state) {
   return modules.every((m) => moduleState(m, state).complete)
-}
-
-export function gradeAnswers(questions, answers) {
-  const score = questions.filter((q) => answers[q.id] === q.answer).length
-  return { score, total: questions.length }
 }

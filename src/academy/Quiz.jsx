@@ -9,7 +9,7 @@ import {
   findModule,
   neighbours,
 } from './content'
-import { bestAttempt, finalUnlocked, gradeAnswers, hasPassed } from './progress'
+import { bestAttempt, finalUnlocked, hasPassed } from './progress'
 
 function Scoreboard({ attempt, passMark }) {
   const percent = Math.round((attempt.score / attempt.total) * 100)
@@ -33,7 +33,18 @@ function Scoreboard({ attempt, passMark }) {
   )
 }
 
-function Question({ question, index, chosen, marked, onChoose }) {
+// A display order for the options. Each keeps its authored index, which is what
+// is submitted and what the answer key refers to.
+function shuffled(length) {
+  const order = Array.from({ length }, (_, i) => i)
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[order[i], order[j]] = [order[j], order[i]]
+  }
+  return order
+}
+
+function Question({ question, order, index, chosen, marked, feedback, onChoose }) {
   return (
     <li className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
       <p className="text-[15px] font-semibold leading-relaxed text-white">
@@ -41,12 +52,13 @@ function Question({ question, index, chosen, marked, onChoose }) {
         {question.prompt}
       </p>
       <ul className="mt-4 space-y-2">
-        {question.options.map((option, i) => {
+        {order.map((i) => {
+          const option = question.options[i]
           const isChosen = chosen === i
-          const isAnswer = question.answer === i
-          // Before marking, only the choice is shown. After marking, the right
-          // answer is always highlighted — a quiz that tells you that you are
-          // wrong without telling you what is right teaches nothing.
+          // Before marking, only the choice is shown. Afterwards, module
+          // quizzes also come back with the right answer; the final says only
+          // whether the choice was right.
+          const isAnswer = feedback?.answer === i || (isChosen && Boolean(feedback?.correct))
           const tone = !marked
             ? isChosen
               ? 'border-cyan-glow/60 bg-cyan-glow/10 text-white'
@@ -77,10 +89,10 @@ function Question({ question, index, chosen, marked, onChoose }) {
           )
         })}
       </ul>
-      {marked && (
+      {marked && feedback?.why && (
         <p className="mt-3 rounded-xl border border-white/10 bg-ink-800 px-4 py-3 text-[13px] leading-relaxed text-slate-400">
           <span className="font-semibold text-slate-300">Why: </span>
-          {question.why}
+          {feedback.why}
         </p>
       )}
     </li>
@@ -96,6 +108,9 @@ export default function Quiz({ kind, state, onSubmit }) {
 
   const [answers, setAnswers] = useState({})
   const [result, setResult] = useState(null)
+  const [feedback, setFeedback] = useState(null)
+  // Bumped on retake so the options are dealt afresh.
+  const [round, setRound] = useState(0)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -130,6 +145,11 @@ export default function Quiz({ kind, state, onSubmit }) {
     }
   }, [kind, mod])
 
+  const orders = useMemo(
+    () => Object.fromEntries((config?.questions ?? []).map((q) => [q.id, shuffled(q.options.length)])),
+    [config?.id, round]
+  )
+
   if (!config) return <Navigate to="/academy" replace />
 
   if (kind === 'final' && !finalUnlocked(state)) {
@@ -157,26 +177,21 @@ export default function Quiz({ kind, state, onSubmit }) {
   const submit = async () => {
     setBusy(true)
     setError('')
-    const { score, total } = gradeAnswers(config.questions, answers)
-    const { attempt, error } = await onSubmit({
-      assessmentId: config.id,
-      score,
-      total,
-      passMark: config.passMark,
-      answers,
-    })
+    const { attempt, feedback, error } = await onSubmit({ assessmentId: config.id, answers })
     setBusy(false)
     if (error) {
       setError(error.message)
       return
     }
     setResult(attempt)
+    setFeedback(feedback)
     window.scrollTo({ top: 0 })
   }
 
   const retake = () => {
     setAnswers({})
     setResult(null)
+    setRound((n) => n + 1)
     window.scrollTo({ top: 0 })
   }
 
@@ -210,6 +225,8 @@ export default function Quiz({ kind, state, onSubmit }) {
           <Question
             key={q.id}
             question={q}
+            order={orders[q.id]}
+            feedback={feedback?.[q.id]}
             index={i}
             chosen={answers[q.id]}
             marked={marked}

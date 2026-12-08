@@ -38,8 +38,6 @@ export const finalAssessment = {
         'Deciding which applicants are rejected',
         'Generating a legally binding quotation sent directly to a customer',
       ],
-      answer: 1,
-      why: 'Language-shaped, reviewed anyway, and useful even when only roughly right.',
     },
     {
       id: 'f2',
@@ -50,8 +48,6 @@ export const finalAssessment = {
         'A security credential for the API',
         'One complete word',
       ],
-      answer: 1,
-      why: 'Tokens are the unit of text, and therefore of pricing, context limits and speed.',
     },
     {
       id: 'f3',
@@ -62,15 +58,11 @@ export const finalAssessment = {
         'The context window shifts',
         'Different servers hold different knowledge',
       ],
-      answer: 1,
-      why: 'Sampling is what makes output varied; temperature controls how adventurous it is.',
     },
     {
       id: 'f4',
       prompt: 'Which stage gives an assistant its characteristic tone and its refusals?',
       options: ['Pretraining', 'Tokenisation', 'Preference tuning, together with the system prompt', 'Vector indexing'],
-      answer: 2,
-      why: 'Preference tuning shapes helpfulness and style; the system prompt sets the product-specific rules on top.',
     },
     {
       id: 'f5',
@@ -81,15 +73,11 @@ export const finalAssessment = {
         'Asking the model to be creative',
         'Increasing max output tokens',
       ],
-      answer: 1,
-      why: 'Specification removes the decisions the model would otherwise make for you, differently each run.',
     },
     {
       id: 'f6',
       prompt: 'Few-shot prompting is most valuable when you need to pin down…',
       options: ['Factual accuracy', 'Format, tone and the judgement calls at the boundary', 'Response speed', 'Token cost'],
-      answer: 1,
-      why: 'Examples convey format and judgement far more precisely than description. They do not supply facts.',
     },
     {
       id: 'f7',
@@ -100,8 +88,6 @@ export const finalAssessment = {
         'Split the document into more parts',
         'Switch to an open-weights model',
       ],
-      answer: 1,
-      why: 'Helpfulness tuning fills gaps unless an explicit escape hatch is offered.',
     },
     {
       id: 'f8',
@@ -112,8 +98,6 @@ export const finalAssessment = {
         'Because APIs reject undelimited text',
         'To improve spelling',
       ],
-      answer: 1,
-      why: 'Delimiting is the first defence against prompt injection, and it stops the model guessing where your instructions end.',
     },
     {
       id: 'f9',
@@ -124,8 +108,6 @@ export const finalAssessment = {
         'What happens when the context window is exceeded',
         'A deliberate safety behaviour',
       ],
-      answer: 1,
-      why: 'It falls out of the mechanism itself, which is why grounding and review are the controls rather than a patch.',
     },
     {
       id: 'f10',
@@ -136,8 +118,6 @@ export const finalAssessment = {
         'The vendor’s published benchmark results',
         'The temperature used',
       ],
-      answer: 1,
-      why: 'A percentage is uninterpretable without what was graded, against which version, and what checking sits beside it.',
     },
     {
       id: 'f11',
@@ -148,15 +128,11 @@ export const finalAssessment = {
         'In tokenisation',
         'In the choice of temperature',
       ],
-      answer: 1,
-      why: 'Finding the right, current passage is the hard part. The generation step is comparatively reliable.',
     },
     {
       id: 'f12',
       prompt: '"The model does not know our internal policies." Which approach fits?',
       options: ['Fine-tuning on the policies', 'Retrieval over the policies', 'A higher temperature', 'A longer system prompt alone'],
-      answer: 1,
-      why: 'Fine-tuning shapes behaviour, not knowledge. Facts that must stay current, cited and access-controlled belong in retrieval.',
     },
     {
       id: 'f13',
@@ -167,8 +143,6 @@ export const finalAssessment = {
         'A lower temperature',
         'A larger context window',
       ],
-      answer: 1,
-      why: 'Once a model can act, the controls that matter are approval, least privilege and an audit trail.',
     },
     {
       id: 'f14',
@@ -179,8 +153,6 @@ export const finalAssessment = {
         'Refuse and leave it there',
         'Allow it if they delete the chat afterwards',
       ],
-      answer: 1,
-      why: 'A sanctioned route plus data minimisation. A flat refusal with no alternative is what produces shadow usage.',
     },
     {
       id: 'f15',
@@ -191,8 +163,6 @@ export const finalAssessment = {
         'Time to complete the task, rework rate and downstream quality against the old baseline',
         'Number of tools evaluated',
       ],
-      answer: 2,
-      why: 'Activity metrics are not value. Compare against the honest baseline of the process being replaced.',
     },
   ],
 }

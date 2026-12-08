@@ -295,8 +295,6 @@ export default {
           'It is trained on more data',
           'It does not require any human review',
         ],
-        answer: 1,
-        why: 'A discriminative model sorts or scores within a fixed output space. A generative model produces new output in the same shape as its training data.',
       },
       {
         id: 'm1q2',
@@ -307,8 +305,6 @@ export default {
           'Use conventional software — the task needs exact, reproducible arithmetic',
           'Fine-tune a model on past payroll runs',
         ],
-        answer: 2,
-        why: 'Exact and reproducible calculation is a poor fit. If you can write the rule, write the rule.',
       },
       {
         id: 'm1q3',
@@ -319,8 +315,6 @@ export default {
           'An agent with permission to act in connected systems',
           'A copilot that drafts text for a human to edit',
         ],
-        answer: 2,
-        why: 'An agent acts on the world. The other three put output on a screen for a person to accept or reject.',
       },
       {
         id: 'm1q4',
@@ -331,8 +325,6 @@ export default {
           'Large models are always less accurate',
           'Providers do not allow it',
         ],
-        answer: 1,
-        why: 'Model families exist so you can route each task to the smallest model that clears your quality bar — that routing is where cost control lives.',
       },
     ],
   },

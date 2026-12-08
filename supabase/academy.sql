@@ -123,12 +123,9 @@ create table if not exists academy_payment_requests (
 -- Guards
 -- -----------------------------------------------------------------------------
 
--- passed is what the certificate is read from, and the row is written by the
--- client, so taking it on trust would make the whole assessment decorative.
--- Recomputed here from the numbers in the same row. Those numbers are still
--- client-supplied — only marking on the server fixes that, and the answer key
--- ships in the bundle anyway — but at least the flag can no longer contradict
--- the score sitting beside it.
+-- passed is what the certificate is read from. Computed here from the numbers
+-- in the same row, so the flag can never contradict the score beside it. The
+-- numbers themselves come from academy_submit_quiz() in quiz.sql.
 create or replace function academy_set_passed()
 returns trigger
 language plpgsql
@@ -437,10 +434,9 @@ create policy academy_attempts_select on academy_quiz_attempts
   for select to authenticated
   using (user_id = auth.uid() or is_admin());
 
-drop policy if exists academy_attempts_insert_own on academy_quiz_attempts;
-create policy academy_attempts_insert_own on academy_quiz_attempts
-  for insert to authenticated
-  with check (user_id = auth.uid());
+-- No insert policy either: attempts are written only by academy_submit_quiz()
+-- in quiz.sql. An existing project keeps its old policy until quiz-lockdown.sql
+-- is run, so re-running this file neither breaks nor reopens anything.
 
 -- No update policy: an attempt records something that happened, and editing one
 -- afterwards would defeat the point of keeping the history. Deletes are
@@ -489,7 +485,7 @@ create policy academy_exercises_delete_own on academy_exercise_responses
 -- -----------------------------------------------------------------------------
 
 grant select, insert, delete on academy_lesson_progress to authenticated;
-grant select, insert, delete on academy_quiz_attempts to authenticated;
+grant select, delete on academy_quiz_attempts to authenticated;
 grant select, insert, update, delete on academy_exercise_responses to authenticated;
 grant execute on function academy_admin_overview(text) to authenticated;
 grant select on academy_certificate_payments to authenticated;

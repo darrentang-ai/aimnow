@@ -12,8 +12,8 @@ import {
   completeLesson,
   courseState,
   loadProgress,
-  recordAttempt,
   recordExercise,
+  submitQuiz,
   uncompleteLesson,
 } from './progress'
 import { AcademyShell, Contents } from './ui'
@@ -143,18 +143,15 @@ export default function AcademyApp() {
     [userId]
   )
 
-  // No optimistic update here: the pass flag is computed by the database
-  // trigger, so the inserted row is the only trustworthy version of the result.
-  const onSubmitQuiz = useCallback(
-    async (attemptInput) => {
-      const { attempt, error } = await recordAttempt(userId, attemptInput)
-      if (!error && attempt) {
-        setState((prev) => ({ ...prev, attempts: [attempt, ...prev.attempts] }))
-      }
-      return { attempt, error }
-    },
-    [userId]
-  )
+  // No optimistic update here: the database does the marking, so the row it
+  // returns is the only version of the result.
+  const onSubmitQuiz = useCallback(async (attemptInput) => {
+    const { attempt, feedback, error } = await submitQuiz(attemptInput)
+    if (!error && attempt) {
+      setState((prev) => ({ ...prev, attempts: [attempt, ...prev.attempts] }))
+    }
+    return { attempt, feedback, error }
+  }, [])
 
   if (!isConfigured) {
     return (

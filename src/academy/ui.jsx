@@ -321,9 +321,8 @@ function Block({ block, saved, onExercise }) {
 // -----------------------------------------------------------------------------
 // Exercises.
 //
-// All marking is client-side against the authored answer. The answer key is in
-// the bundle either way, so server marking would buy nothing here — and unlike
-// the quizzes, none of this is recorded as an assessment or gates anything.
+// All marking is client-side against the authored answer. Unlike the quizzes,
+// which the database marks, none of this is an assessment or gates anything.
 // -----------------------------------------------------------------------------
 
 function ExerciseFrame({ eyebrow, title, instruction, children }) {

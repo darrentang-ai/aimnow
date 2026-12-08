@@ -205,8 +205,6 @@ export default {
           'The model version',
           'The temperature setting',
         ],
-        answer: 1,
-        why: 'Stating the quality bar removes the decisions the model would otherwise make on your behalf, differently each run.',
       },
       {
         id: 'm3q2',
@@ -217,8 +215,6 @@ export default {
           'One typical, one ambiguous, one that should be marked unclear',
           'The three shortest inputs, to save tokens',
         ],
-        answer: 2,
-        why: 'Examples teach boundaries. Easy cases alone leave the judgement calls unspecified.',
       },
       {
         id: 'm3q3',
@@ -229,8 +225,6 @@ export default {
           'It raises the context window limit',
           'It is required by most APIs',
         ],
-        answer: 1,
-        why: 'Delimiting marks the boundary between instruction and data — the first and cheapest defence against prompt injection.',
       },
       {
         id: 'm3q4',
@@ -241,8 +235,6 @@ export default {
           'Explicitly instruct it to return null or "Not stated" when the source is silent',
           'Shorten the document',
         ],
-        answer: 2,
-        why: 'Helpfulness tuning fills gaps unless you give an explicit escape hatch. That one line removes much of the fabrication.',
       },
     ],
   },

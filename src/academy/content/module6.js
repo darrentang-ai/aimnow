@@ -306,8 +306,6 @@ export default {
           'A complete list of approved prompts',
           'A ban on all external AI tools',
         ],
-        answer: 1,
-        why: 'People need something applicable in the moment. Principles do not tell someone whether this document may be pasted into that tool.',
       },
       {
         id: 'm6q2',
@@ -318,8 +316,6 @@ export default {
           'Productivity rises',
           'Vendors offer better terms',
         ],
-        answer: 1,
-        why: 'Shadow usage is the standard outcome, and it loses exactly the protections the ban intended to preserve.',
       },
       {
         id: 'm6q3',
@@ -330,8 +326,6 @@ export default {
           'A reviewer shown only a recommendation, given seconds per item, and measured on throughput',
           'An author editing their own AI-assisted draft',
         ],
-        answer: 2,
-        why: 'Meaningful oversight requires information, time and the authority to disagree. Remove any one and it is a rubber stamp.',
       },
       {
         id: 'm6q4',
@@ -342,8 +336,6 @@ export default {
           'Time to complete the task, rework rate and downstream quality against the old baseline',
           'Number of use cases proposed',
         ],
-        answer: 2,
-        why: 'Licences and prompt counts measure activity. Value shows up in time, rework and quality compared with the honest baseline.',
       },
     ],
   },
