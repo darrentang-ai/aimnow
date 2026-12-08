@@ -39,7 +39,7 @@ const AcademyProgress = lazy(() => import('./AcademyProgress'))
 // in before you have checked anything, and moving them to 'manager' is the
 // decision that puts them in front of businesses. See the user_role enum in
 // schema.sql.
-const ROLES = ['business', 'applicant', 'manager', 'admin']
+const ROLES = ['learner', 'business', 'applicant', 'manager', 'admin']
 const NEW_FOR_MS = 7 * 24 * 60 * 60 * 1000
 
 const NEXT_STATUS = {
@@ -59,6 +59,7 @@ const PEOPLE_FILTERS = [
   ['unread', 'Unread'],
   ['manager', 'Managers'],
   ['business', 'Businesses'],
+  ['learner', 'Learners'],
   // Who has actually used the Portal, as opposed to signing up and stopping.
   // Derived from the projects already loaded for the queue above, so it costs
   // no extra query.
@@ -761,6 +762,7 @@ function People({
       unread: all.filter((p) => (unreadByPerson[p.id] ?? 0) > 0).length,
       manager: all.filter((p) => p.role === 'manager').length,
       business: all.filter((p) => p.role === 'business').length,
+      learner: all.filter((p) => p.role === 'learner').length,
       posted: all.filter((p) => projectOwnerIds.has(p.id)).length,
       email: all.filter((p) => problems.has(p.id)).length,
     }

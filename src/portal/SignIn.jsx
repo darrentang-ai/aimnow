@@ -131,7 +131,9 @@ export default function SignIn({ returnTo = '/portal' }) {
   // anything aimed at an existing member.
   const [searchParams] = useSearchParams()
   const wantsManager = searchParams.get('as') === 'manager'
-  const [signupAs, setSignupAs] = useState(wantsManager ? 'manager_apply' : '')
+  // Someone signing up from the Academy is here for the course.
+  const fromAcademy = returnTo.startsWith('/academy')
+  const [signupAs, setSignupAs] = useState(wantsManager ? 'manager_apply' : fromAcademy ? 'learner' : '')
   const isManagerIntent = signupAs === 'manager_existing' || signupAs === 'manager_apply'
   const [sending, setSending] = useState(false)
   const [sent, setSent] = useState(false)
@@ -176,7 +178,7 @@ export default function SignIn({ returnTo = '/portal' }) {
       // since signup_as's check constraint would otherwise reject an empty
       // string with a database error instead of this plain sentence.
       if (!signupAs) {
-        setError('Choose whether you’re signing up as a business or an AI Manager.')
+        setError('Choose what you’re signing up as.')
         return
       }
       // Mirrors the mandatory markers on the fields below — this is what
@@ -220,7 +222,7 @@ export default function SignIn({ returnTo = '/portal' }) {
           full_name: fullName,
           company,
           country,
-          signup_as: isManagerIntent ? 'manager' : 'business',
+          signup_as: isManagerIntent ? 'manager' : signupAs === 'learner' ? 'learner' : 'business',
           ref: pendingReferral() || undefined,
         },
       },
@@ -294,7 +296,7 @@ export default function SignIn({ returnTo = '/portal' }) {
     <div className="mx-auto max-w-md">
       <div className="card">
         <h1 className="font-display text-2xl font-700 text-white">
-          {signingIn ? 'Welcome back' : 'Create your Portal account'}
+          {signingIn ? 'Welcome back' : signupAs === 'learner' ? 'Create your account' : 'Create your Portal account'}
         </h1>
         {/* The pitch differs by who's arriving: a business wants the work done,
             an applying manager wants the work, a returning one just wants in.
@@ -306,7 +308,9 @@ export default function SignIn({ returnTo = '/portal' }) {
               ? "Welcome back — sign in to your AI Manager account. No password needed — we'll email you a link."
               : signupAs === 'manager_apply'
                 ? "Join our network and get matched with businesses that need what you build. No password needed — we'll email you a link."
-                : signupAs === 'business'
+                : signupAs === 'learner'
+                  ? "Take the course for free. No password needed — we'll email you a link."
+                  : signupAs === 'business'
                   ? "Post a project and we'll match it with a trusted AI Manager. No password needed — we'll email you a link."
                   : "Post a project, or join as an AI Manager. No password needed — we'll email you a link."}
         </p>
@@ -348,6 +352,9 @@ export default function SignIn({ returnTo = '/portal' }) {
             >
               <option value="" disabled className="bg-ink-800">
                 Choose one…
+              </option>
+              <option value="learner" className="bg-ink-800">
+                A learner — take the course
               </option>
               <option value="business" className="bg-ink-800">
                 A business — post a project

@@ -68,7 +68,7 @@ const accounts = {
       await admin.auth.admin.createUser({
         email,
         email_confirm: true,
-        user_metadata: { full_name: fullName, ref: 'dict-hub' },
+        user_metadata: { full_name: fullName, ref: 'dict-hub', signup_as: 'learner' },
       }),
     )
     return user!.id

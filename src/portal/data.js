@@ -182,7 +182,21 @@ export async function setProfileRole(profileId, role) {
   return {}
 }
 
-// A business putting itself forward to build instead. No RPC needed: the
+// A learner who wants to post a project. guard_role_change() in learner.sql
+// allows this from 'learner' only.
+export async function becomeBusiness(userId, company) {
+  const { data, error } = await supabase
+    .from('profiles')
+    .update({ role: 'business', company: company.trim() })
+    .eq('id', userId)
+    .eq('role', 'learner')
+    .select('id')
+  if (error) return { error }
+  if (!data?.length) return { error: { message: 'Nothing changed. Reload the page and try again.' } }
+  return {}
+}
+
+// A business or learner putting itself forward to build instead. No RPC needed: the
 // profiles_update_own policy already allows writing your own row, and
 // guard_role_change() permits exactly this one transition — see schema.sql.
 //
@@ -194,7 +208,7 @@ export async function applyAsManager(userId) {
     .from('profiles')
     .update({ role: 'applicant' })
     .eq('id', userId)
-    .eq('role', 'business')
+    .in('role', ['business', 'learner'])
     .select('id')
   if (error) return { error }
   if (!data?.length) {

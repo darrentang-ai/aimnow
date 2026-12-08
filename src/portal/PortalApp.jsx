@@ -4,6 +4,7 @@ import { useRecordReferral } from '../lib/referral'
 import { isConfigured, supabase } from '../lib/supabase'
 import AdminDashboard from './AdminDashboard'
 import BusinessDashboard from './BusinessDashboard'
+import LearnerDashboard from './LearnerDashboard'
 import ManagerDashboard from './ManagerDashboard'
 import PostProject from './PostProject'
 import SignIn from './SignIn'
@@ -125,6 +126,8 @@ export default function PortalApp() {
     // network yet — it doesn't pretend they are.
     profile.role === 'manager' || profile.role === 'applicant' ? (
       <ManagerDashboard userId={userId} role={profile.role} />
+    ) : profile.role === 'learner' ? (
+      <LearnerDashboard userId={userId} onProfileChanged={loadProfile} />
     ) : (
       <BusinessDashboard userId={userId} plan={profile.plan} onProfileChanged={loadProfile} />
     )
@@ -135,7 +138,16 @@ export default function PortalApp() {
         <Route path="/" element={dashboard} />
         {/* Admins post on a business's behalf and aren't limited, so the plan
             passed here is only meaningful for a business's own posting. */}
-        <Route path="new" element={<PostProject userId={userId} plan={profile.plan} role={profile.role} />} />
+        <Route
+          path="new"
+          element={
+            profile.role === 'learner' ? (
+              <Navigate to="/portal" replace />
+            ) : (
+              <PostProject userId={userId} plan={profile.plan} role={profile.role} />
+            )
+          }
+        />
         <Route path="*" element={<Navigate to="/portal" replace />} />
       </Routes>
     </PortalShell>

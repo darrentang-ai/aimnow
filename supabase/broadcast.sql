@@ -46,7 +46,7 @@ begin
     raise exception 'A broadcast is limited to 2000 characters';
   end if;
 
-  if p_audience not in ('all', 'business', 'manager', 'applicant') then
+  if p_audience not in ('all', 'business', 'manager', 'applicant', 'learner') then
     raise exception 'Unknown audience: %', p_audience;
   end if;
 

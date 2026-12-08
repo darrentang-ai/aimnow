@@ -12,6 +12,7 @@ const AUDIENCES = [
   ['business', 'Businesses'],
   ['manager', 'AI Managers'],
   ['applicant', 'Applicants'],
+  ['learner', 'Learners'],
 ]
 
 const LIMIT = 2000
@@ -35,6 +36,7 @@ export default function Broadcast({ people, onSent }) {
       business: members.filter((p) => p.role === 'business').length,
       manager: members.filter((p) => p.role === 'manager').length,
       applicant: members.filter((p) => p.role === 'applicant').length,
+      learner: members.filter((p) => p.role === 'learner').length,
     }
   }, [people])
 
