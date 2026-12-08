@@ -6,6 +6,8 @@ import SignIn from '../portal/SignIn'
 import { Alert } from '../portal/ui'
 import Certificate from './Certificate'
 import CourseHome from './CourseHome'
+import { HubButton, HubCallback, HubPanel } from './HubSignIn'
+import { HUB_ENABLED, alreadyTried, completePendingLink, pendingHubLink, startHubSignIn } from './hub'
 import Lesson from './Lesson'
 import Quiz from './Quiz'
 import {
@@ -52,6 +54,32 @@ export default function AcademyApp() {
 
   const userId = session?.user?.id
   useRecordReferral(session?.user)
+
+  // Learners arriving from the Hub card are already signed in there, so send
+  // them straight to its sign-in. Once only: a failure must not loop.
+  const [toHub, setToHub] = useState(
+    () => HUB_ENABLED && new URLSearchParams(window.location.search).get('ref') === 'dict-hub' && !alreadyTried()
+  )
+  const [hubNotice, setHubNotice] = useState('')
+
+  useEffect(() => {
+    if (session !== null || !toHub || pendingHubLink()) return
+    startHubSignIn({ returnTo: '/academy' }).then((r) => {
+      if (r.error) setToHub(false)
+    })
+  }, [session, toHub])
+
+  // Held until a Hub link that was waiting for this sign-in is finished, so the
+  // course page reads the result of it.
+  const [linking, setLinking] = useState(() => HUB_ENABLED && Boolean(pendingHubLink()))
+
+  useEffect(() => {
+    if (!userId || !linking || location.pathname === '/academy/hub-callback') return
+    completePendingLink().then((r) => {
+      if (r?.error) setHubNotice(r.error)
+      setLinking(false)
+    })
+  }, [userId, linking, location.pathname])
 
   useEffect(() => {
     if (!userId) {
@@ -169,7 +197,23 @@ export default function AcademyApp() {
     )
   }
 
+  // Ahead of the sign-in gate: this is how a Hub learner gets signed in.
+  if (HUB_ENABLED && location.pathname === '/academy/hub-callback') {
+    return (
+      <AcademyShell>
+        <HubCallback />
+      </AcademyShell>
+    )
+  }
+
   if (!session) {
+    if (toHub && !pendingHubLink()) {
+      return (
+        <AcademyShell>
+          <p className="text-sm text-slate-400">Taking you to the Hub sign-in…</p>
+        </AcademyShell>
+      )
+    }
     return (
       <AcademyShell>
         <div className="mx-auto max-w-lg">
@@ -177,6 +221,11 @@ export default function AcademyApp() {
             The Academy is open to AIM Now members. Sign in to start the course — your progress and assessment results
             are saved to your account.
           </p>
+          {HUB_ENABLED && (
+            <div className="mx-auto mb-6 max-w-md">
+              <HubButton returnTo="/academy" />
+            </div>
+          )}
           {/* Back to the page they started on, not the portal dashboard. */}
           <SignIn returnTo={location.pathname.startsWith('/academy') ? location.pathname : '/academy'} />
         </div>
@@ -197,7 +246,7 @@ export default function AcademyApp() {
     )
   }
 
-  if (!state) {
+  if (!state || linking) {
     return (
       <AcademyShell {...shellProps}>
         <p className="text-sm text-slate-400">Loading your progress…</p>
@@ -213,7 +262,20 @@ export default function AcademyApp() {
   return (
     <AcademyShell {...shellProps} sidebar={bare ? null : <Contents state={navState} />}>
       <Routes>
-        <Route path="/" element={<CourseHome state={state} />} />
+        <Route
+          path="/"
+          element={
+            <>
+              {hubNotice && (
+                <div className="mx-auto mb-6 max-w-4xl">
+                  <Alert>{hubNotice}</Alert>
+                </div>
+              )}
+              {HUB_ENABLED && <HubPanel />}
+              <CourseHome state={state} />
+            </>
+          }
+        />
         <Route path="final" element={<Quiz kind="final" state={state} onSubmit={onSubmitQuiz} />} />
         <Route
           path="certificate"

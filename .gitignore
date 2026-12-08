@@ -13,3 +13,5 @@ dev-dist
 
 # The quiz answer key. This repo is public.
 supabase/quiz-answers.sql
+# One-run setup for a test database; contains the answer key.
+supabase/test-setup.sql
