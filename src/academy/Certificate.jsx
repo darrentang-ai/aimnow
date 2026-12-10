@@ -5,7 +5,7 @@ import CertificatePreview from './CertificatePreview'
 import { FINAL_ID, course, totalLessons } from './content'
 import { CERTIFICATE_PRICE } from './ids'
 import { CERTIFICATE_PAYMENT_URL } from './payment'
-import { bestAttempt, courseState, reportPaid, requestPaymentLink } from './progress'
+import { courseState, reportPaid, requestPaymentLink } from './progress'
 
 const fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 
@@ -140,11 +140,14 @@ export default function Certificate({ state, name, email }) {
     )
   }
 
-  const final = bestAttempt(state.attempts, FINAL_ID)
+  // The first pass, not the best: its id is the certificate's reference and
+  // verification link, and a retake must not change either. Attempts arrive
+  // newest first.
+  const final = state.attempts.findLast((a) => a.assessment_id === FINAL_ID && a.passed)
   const awarded = fmt.format(new Date(final.created_at))
   // The record is the attempt rows in Supabase; this is the readable face of
   // them. The attempt id doubles as the reference so a certificate someone
-  // prints can be traced back to the exact sitting it came from.
+  // prints can be traced back to the sitting that earned it.
   const reference = final.id.slice(0, 8).toUpperCase()
 
   return (

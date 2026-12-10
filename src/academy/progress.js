@@ -77,11 +77,17 @@ export async function reportPaid() {
 
 // upsert rather than insert: finishing a lesson twice is a normal thing for a
 // learner to do (re-reading, or a double click), and it should be a no-op
-// rather than a primary-key error surfaced as a red banner.
+// rather than a primary-key error surfaced as a red banner. ignoreDuplicates
+// keeps it a plain insert: updating a row would need a permission and a policy
+// that lesson progress deliberately does not have, and a project without
+// Supabase's default grants refuses the whole write.
 export async function completeLesson(userId, lessonId) {
   const { error } = await supabase
     .from('academy_lesson_progress')
-    .upsert({ user_id: userId, course_id: COURSE_ID, lesson_id: lessonId }, { onConflict: 'user_id,course_id,lesson_id' })
+    .upsert(
+      { user_id: userId, course_id: COURSE_ID, lesson_id: lessonId },
+      { onConflict: 'user_id,course_id,lesson_id', ignoreDuplicates: true }
+    )
   return { error }
 }
 
