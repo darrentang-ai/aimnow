@@ -15,3 +15,6 @@ dev-dist
 supabase/quiz-answers.sql
 # One-run setup for a test database; contains the answer key.
 supabase/test-setup.sql
+
+# Written by the Supabase CLI.
+supabase/.temp/
