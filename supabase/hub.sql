@@ -49,6 +49,9 @@ alter table hub_sign_ins      enable row level security;
 alter table hub_pending_links enable row level security;
 revoke all on hub_identities, hub_sign_ins, hub_pending_links from anon, authenticated;
 grant select, insert, update, delete on hub_identities, hub_sign_ins, hub_pending_links to service_role;
+-- Linking reads the member's role, to refuse admins. A new Supabase project does
+-- not necessarily give the server role this by default.
+grant select on profiles to service_role;
 
 -- The admin API cannot look an account up by address.
 create or replace function hub_user_id_by_email(p_email text)
